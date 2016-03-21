@@ -24,3 +24,33 @@ Click on the project file. Make sure that the project is selected in the left pa
 
 Next, we need to remove the "comp_err" target from getting built. I end up getting `target specifies product type 'com.apple.product-type.tool', but there's no such product type for the 'iphonesimulator' platform` if we try to build right now. "comp_err" doesn't actually seem used by the client library, so we can safely remove it. To get it removed, go to the "GenError" target, then select the Build Phases tab, and remove "comp_err" from the list of Target Dependencies.
 
+For some reason the Xcode Project has a build phase to remove our built library at the end. Lets switch to the "mysqlclient" target, and go to the Build Phases tab. Delete the "CMake PostBuild Rules" phase.
+
+If you tried to build the library now for a simulator it would work, but it would only contain symbols for the 64-bit simulator, which isn't enough to actually deploy the library. We actually need to build two separate libraries and then combine them in the end. We'll start with the simulator library. 
+
+Return to the project's Build Settings. Change the Architectures setting to "Standard". Unfortunately the targets each have their own setting, but they don't really need to, and since we'll be changing this at the project level for the ARM build, lets delete the target-level settings. Click on the "zlib" target, then select the Architectures setting, and press the delete key. This will delete the target-level setting, and it will use the project-level setting. Repeat this for "taocrypt", "yassl", "dbug", "strings", "vio", "mysys_ssl", "clientlib", and "mysqlclient".
+
+Next we're going to change our build to use Release builds. Click on on Scheme dropdown on the top left, and go to "Edit Scheme...". Switch the "Build Configuration" to "Release", and click Close.
+
+Then run build! All the dependencies should build and then "mysqlclient". Go to the Log Navigator, and click on the latest build. Scroll to the bottom, and expand "Create universal binary libmysqlclient.a". The last path in here should be where Xcode placed your build. For example:
+
+```
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a
+```
+
+Run this path into the file command:
+
+```
+file /Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a
+```
+
+And make sure the output looks similar to this:
+
+```
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a: Mach-O universal binary with 2 architectures
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a (for architecture i386):	current ar archive random library
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a (for architecture x86_64):	current ar archive random library
+```
+
+This verifies that you have a library with both the i386 and x64_64 architectures in the library.
+
