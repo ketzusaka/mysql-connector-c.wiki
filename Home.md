@@ -16,4 +16,11 @@ We'll want to start off by building an Xcode project. This gives us some familia
 cmake -G "Xcode" -DCMAKE_OSX_ARCHITECTURES="x86_64"
 ```
 
-The use of the x86_64 architecture seems required to get the library to build the right i386 and x86_64 symbols, even though we'll be changing how it's built inside the project
+The use of the x86_64 architecture seems required to get the library to build the right i386 and x86_64 symbols, even though we'll be changing how it's built inside the project.
+
+After cmake finishes, open up the project file that it generated, 'LibMySQL.xcodeproj'. Change the target to 'mysqlclient'; we don't care to build anything but the client library.
+
+Click on the project file. Make sure that the project is selected in the left pane, and not one of the targets. Go to Build Settings, and find the Base SDK setting. Change this to "Latest iOS". 
+
+Next, we need to remove the "comp_err" target from getting built. I end up getting `target specifies product type 'com.apple.product-type.tool', but there's no such product type for the 'iphonesimulator' platform` if we try to build right now. "comp_err" doesn't actually seem used by the client library, so we can safely remove it. To get it removed, go to the "GenError" target, then select the Build Phases tab, and remove "comp_err" from the list of Target Dependencies.
+
