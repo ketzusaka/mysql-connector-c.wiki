@@ -28,11 +28,11 @@ For some reason the Xcode Project has a build phase to remove our built library 
 
 If you tried to build the library now for a simulator it would work, but it would only contain symbols for the 64-bit simulator, which isn't enough to actually deploy the library. We actually need to build two separate libraries and then combine them in the end. We'll start with the simulator library. 
 
-Return to the project's Build Settings. Change the Architectures setting to "Standard". Unfortunately the targets each have their own setting, but they don't really need to, and since we'll be changing this at the project level for the ARM build, lets delete the target-level settings. Click on the "zlib" target, then select the Architectures setting, and press the delete key. This will delete the target-level setting, and it will use the project-level setting. Repeat this for "taocrypt", "yassl", "dbug", "strings", "vio", "mysys_ssl", "clientlib", and "mysqlclient".
+Return to the project's Build Settings. Change the Architectures setting to "Standard". Unfortunately the targets each have their own setting, but they don't really need to, so lets delete the target-level settings. Click on the "zlib" target, then select the Architectures setting, and press the delete key. This will delete the target-level setting, and it will use the project-level setting. Repeat this for "taocrypt", "yassl", "dbug", "strings", "vio", "mysys_ssl", "clientlib", and "mysqlclient".
 
 Next we're going to change our build to use Release builds. Click on on Scheme dropdown on the top left, and go to "Edit Scheme...". Switch the "Build Configuration" to "Release", and click Close.
 
-Then run build! All the dependencies should build and then "mysqlclient". Go to the Log Navigator, and click on the latest build. Scroll to the bottom, and expand "Create universal binary libmysqlclient.a". The last path in here should be where Xcode placed your build. For example:
+Then ensure you have a Simulator selected for the build destination, and perform the build! All the dependencies should build and then "mysqlclient". Go to the Log Navigator, and click on the latest build. Scroll to the bottom, and expand "Create universal binary libmysqlclient.a". The last path in here should be where Xcode placed your library. For example:
 
 ```
 /Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a
@@ -54,3 +54,8 @@ And make sure the output looks similar to this:
 
 This verifies that you have a library with both the i386 and x64_64 architectures in the library.
 
+Next up is the armv7 and arm64 build for installation on real devices. Switch your build destination from the simulator to "Generic iOS Device", and run the build command again. Return to the Log Navigator, scroll to the bottom, and expand "Create universal binary libmysqlclient.a". The last path in here should be where Xcode placed your library for the device. It should be similar to:
+
+```
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphoneos/libmysqlclient.a
+```
