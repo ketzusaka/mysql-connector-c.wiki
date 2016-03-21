@@ -59,3 +59,32 @@ Next up is the armv7 and arm64 build for installation on real devices. Switch yo
 ```
 /Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphoneos/libmysqlclient.a
 ```
+
+Run this through the file command and ensure the output is similar to this:
+
+```
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphoneos/libmysqlclient.a: Mach-O universal binary with 2 architectures
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphoneos/libmysqlclient.a (for architecture armv7):	current ar archive random library
+/Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphoneos/libmysqlclient.a (for architecture arm64):	current ar archive random library
+```
+
+The last step is merging these two files. Creating a combined file in your current directory would look something like this:
+
+```
+lipo /Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphonesimulator/libmysqlclient.a /Users/james/Downloads/mysql-connector-c-6.1.6-src/libmysql/Release-iphoneos/libmysqlclient.a -create -output libmysqlclient.a
+```
+
+Remember, you'll need to change the input libraries to match where they live on your machine.
+
+Lastly, lets check that our created file has the appropriate architectures. Running file on it should look something like this:
+
+```
+file libmysqlclient.a
+libmysqlclient.a: Mach-O universal binary with 4 architectures
+libmysqlclient.a (for architecture i386):	current ar archive random library
+libmysqlclient.a (for architecture armv7):	current ar archive random library
+libmysqlclient.a (for architecture x86_64):	current ar archive random library
+libmysqlclient.a (for architecture arm64):	current ar archive random library
+```
+
+Please let me know if you have any trouble going through this process!
