@@ -20,6 +20,8 @@ The use of the x86_64 architecture seems required to get the library to build th
 
 After cmake finishes, open up the project file that it generated, 'LibMySQL.xcodeproj'. Change the target to 'mysqlclient'; we don't care to build anything but the client library.
 
+If you want to build the 6.1.11 version of the connector, don't change any settings at the very first beginning, set the building target as "GenError" and run Build(Cmd + B), in order to generate some necessary header files.
+
 Click on the project file. Make sure that the project is selected in the left pane, and not one of the targets. Go to Build Settings, and find the Base SDK setting. Change this to "Latest iOS". 
 
 Next, we need to remove the "comp_err" target from getting built. I end up getting `target specifies product type 'com.apple.product-type.tool', but there's no such product type for the 'iphonesimulator' platform` if we try to build right now. "comp_err" doesn't actually seem used by the client library, so we can safely remove it. To get it removed, go to the "GenError" target, then select the Build Phases tab, and remove "comp_err" from the list of Target Dependencies.
